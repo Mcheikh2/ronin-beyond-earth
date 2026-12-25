@@ -1,0 +1,40 @@
+; Engine configuration file.
+; Ronin: Beyond Earth - Godot 4.5.1, GL Compatibility renderer.
+
+config_version=5
+
+[application]
+
+config/name="Ronin: Beyond Earth"
+config/description="Space exploration and strategy on a procedural galaxy, drawn as a 1960s mission-planning chart."
+run/main_scene="res://scenes/main.tscn"
+config/features=PackedStringArray("4.5", "GL Compatibility")
+config/icon="res://icon.svg"
+boot_splash/bg_color=Color(0.051, 0.051, 0.047, 1)
+boot_splash/show_image=false
+
+[autoload]
+
+RoninCapture="*res://addons/ronin_capture/ronin_capture.gd"
+
+[display]
+
+window/size/viewport_width=1600
+window/size/viewport_height=900
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+
+[editor]
+
+import/use_multiple_threads=false
+
+[gui]
+
+theme/default_font_antialiasing=1
+
+[rendering]
+
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+environment/defaults/default_clear_color=Color(0.051, 0.051, 0.047, 1)
+anti_aliasing/quality/msaa_2d=2
