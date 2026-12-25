@@ -16,13 +16,15 @@ const STEPS := [
 var session: Session
 ## Steps the state cannot show by itself, set by the game (for example "yard" when a ship is laid down).
 var flags := {}
+## Steps once done stay done (a ship laid down and finished still counts as the yard step).
+var _latched := {}
 var _rows: VBoxContainer
 var _head: Label
 
 
 func _ready() -> void:
 	theme_type_variation = "GhostPanel"
-	set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
 	grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	offset_right = -16
 	offset_left = -16 - 400
@@ -42,6 +44,15 @@ func _ready() -> void:
 
 
 func done(i: int) -> bool:
+	if _latched.has(i):
+		return true
+	if _check(i):
+		_latched[i] = true
+		return true
+	return false
+
+
+func _check(i: int) -> bool:
 	var st := session.st
 	match i:
 		0:
@@ -102,11 +113,16 @@ func refresh() -> void:
 		elif current < 0:
 			current = i
 	_head.text = "MISSION BRIEF  %d OF %d" % [count, STEPS.size()]
+	if current < 0:
+		# Complete: the card folds down to one note so it no longer covers the chart.
+		_rows.add_child(UI.para("All seven first steps are done. The rest of the galaxy is yours to chart. F1 hides this card.", 370, 14, Pal.CREAM))
+		return
 	for i in STEPS.size():
 		var ok := done(i)
 		var line := UI.hbox(10)
 		var mark := UI.label("DONE" if ok else "%02d" % (i + 1), 12, Pal.DIM if ok else (Pal.ORANGE if i == current else Pal.FAINT), Pal.mono_bold())
 		mark.custom_minimum_size.x = 40
+		mark.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 		line.add_child(mark)
 		if i == current:
 			var col := UI.vbox(2)
@@ -116,5 +132,3 @@ func refresh() -> void:
 		else:
 			line.add_child(UI.label(str(STEPS[i][0]).to_upper(), 13, Pal.DIM if ok else Pal.FAINT))
 		_rows.add_child(line)
-	if current < 0:
-		_rows.add_child(UI.para("The brief is complete. The rest of the galaxy is yours to chart. F1 hides this card.", 370, 14, Pal.CREAM))

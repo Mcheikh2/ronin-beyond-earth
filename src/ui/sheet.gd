@@ -13,7 +13,7 @@ var _sub: Label
 
 func _init() -> void:
 	theme_type_variation = "SheetPanel"
-	set_anchors_preset(Control.PRESET_FULL_RECT)
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	offset_left = 20
 	offset_top = 66
 	offset_right = -20

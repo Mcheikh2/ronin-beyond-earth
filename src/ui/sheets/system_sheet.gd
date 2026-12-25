@@ -236,7 +236,7 @@ func _yard_block() -> void:
 	for d in st.designs_of(0):
 		var sd := st.design(d)
 		var row := UI.hbox(8)
-		var l := UI.label("%-16s %-9s %s  %dc" % [st.des_name[d], sd.role(), Orders.cost_text(sd.cost), sd.build_cycles], 13, Pal.CREAM)
+		var l := UI.label("%-16s %-11s %s, %d CYCLE%s" % [st.des_name[d], sd.role(), Orders.cost_text(sd.cost), sd.build_cycles, "" if sd.build_cycles == 1 else "S"], 13, Pal.CREAM)
 		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		l.clip_text = true
 		row.add_child(l)

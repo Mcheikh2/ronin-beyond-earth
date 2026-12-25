@@ -67,7 +67,8 @@ func _refresh_list() -> void:
 			b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			var state: String = "GONE" if st.emp_alive[e] == 0 else str(Rules.STATE_NAMES[st.dstate(0, e)])
 			b.text = "%s\n%s   OPINION %+d" % [st.empire_name(e), state, Diplomacy.opinion(st, e, 0)]
-			b.add_theme_color_override("font_color", Pal.civ(st, e))
+			for key in ["font_color", "font_pressed_color", "font_hover_color", "font_hover_pressed_color", "font_focus_color"]:
+				b.add_theme_color_override(key, Pal.civ(st, e))
 			b.add_theme_font_size_override("font_size", 13)
 			b.pressed.connect(open_civ.bind(e))
 			line.add_child(b)

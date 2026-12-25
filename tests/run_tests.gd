@@ -113,6 +113,8 @@ func _run() -> void:
 			else:
 				passed += 1
 				print("ok    %s  (%.0f ms, %d checks)" % [n, ms, int(suite.get("checks"))])
+				if logged.size() > 0:
+					print("      > %d engine error(s) printed above were expected: this test feeds a damaged file on purpose" % logged.size())
 			for line in (suite.get("notes") as PackedStringArray):
 				print("      > " + line)
 	var secs := (Time.get_ticks_msec() - t_all) / 1000.0

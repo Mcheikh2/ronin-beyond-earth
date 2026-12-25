@@ -14,10 +14,10 @@ var _continue_text := ""
 
 
 func _ready() -> void:
-	set_anchors_preset(Control.PRESET_FULL_RECT)
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_galaxy = Galaxy.generate(BACKDROP_SEED, Galaxy.SIZE_STANDARD, 4)
 	var left := UI.vbox(10)
-	left.set_anchors_preset(Control.PRESET_LEFT_WIDE)
+	left.set_anchors_and_offsets_preset(Control.PRESET_LEFT_WIDE)
 	left.offset_left = 110
 	left.offset_top = 150
 	left.offset_right = 110 + 560

@@ -12,7 +12,7 @@ var _font_b: Font
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	set_anchors_preset(Control.PRESET_FULL_RECT)
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_font = Pal.mono()
 	_font_b = Pal.mono_bold()
 

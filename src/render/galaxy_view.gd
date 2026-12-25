@@ -104,6 +104,24 @@ func center_on(p: Vector2, zoom_to: float = -1.0) -> void:
 		_moved()
 
 
+## Centre and zoom so that a world rectangle fills most of the screen.
+func frame_rect(r: Rect2) -> void:
+	var vp := get_viewport_rect().size
+	var z := minf(vp.x / maxf(1.0, r.size.x * 1.25), vp.y / maxf(1.0, r.size.y * 1.4))
+	camera.position = r.get_center()
+	_set_zoom(z)
+
+
+## The world rectangle around every star the player has charted.
+func known_rect() -> Rect2:
+	var st := session.st
+	var r := Rect2(st.galaxy.star_pos[st.galaxy.home_star[0]], Vector2.ZERO)
+	for s in st.galaxy.star_count:
+		if st.known[st.idx(0, s)] >= GameState.K_CHARTED:
+			r = r.expand(st.galaxy.star_pos[s])
+	return r
+
+
 func zoom_level() -> float:
 	return camera.zoom.x
 
@@ -322,7 +340,7 @@ func _update_stars() -> void:
 		var quad := 26.0
 		if k == GameState.K_UNKNOWN:
 			core = 1.0
-			col = Pal.with_alpha(Pal.DIM, 0.45)
+			col = Pal.with_alpha(Pal.DIM, 0.55)
 			quad = 6.0
 		else:
 			col.a = 1.0 if vis else (0.78 if k >= GameState.K_VISITED else 0.6)

@@ -104,8 +104,7 @@ func _set_hull(h: int) -> void:
 		drive = Rules.M_ION
 	for s in slots:
 		mods.append(drive if int(s) == Rules.SLOT_DRIVE else -1)
-	if current >= 0:
-		current = -1
+	current = -1
 	Sound.play("click")
 	refresh()
 
@@ -165,7 +164,9 @@ func _refresh_slots() -> void:
 		cap.custom_minimum_size.x = 110
 		_slots.add_child(cap)
 		var ob := OptionButton.new()
-		ob.custom_minimum_size.x = 250
+		ob.fit_to_longest_item = false
+		ob.clip_text = true
+		ob.custom_minimum_size.x = 240
 		ob.focus_mode = Control.FOCUS_NONE
 		ob.add_item("EMPTY", 0)
 		var sel := 0
@@ -175,9 +176,9 @@ func _refresh_slots() -> void:
 				continue
 			var t := int(row["tech"])
 			var known := t < 0 or st.has_tech(0, t)
-			ob.add_item(str(row["name"]) if known else "%s (needs %s)" % [row["name"], Rules.tech_name(t)], m + 1)
+			ob.add_item(str(row["name"]) if known else "%s  LOCKED" % row["name"], m + 1)
 			var at := ob.item_count - 1
-			ob.set_item_tooltip(at, module_summary(m))
+			ob.set_item_tooltip(at, module_summary(m) if known else "Needs %s. %s" % [Rules.tech_name(t), module_summary(m)])
 			if not known:
 				ob.set_item_disabled(at, true)
 			if mods[i] == m:
@@ -223,7 +224,7 @@ func _refresh_figures() -> void:
 		["Power", "%+d spare" % sd.power, Pal.ALERT if sd.power < 0 else Pal.CREAM],
 		["Hull points", "%d" % sd.hp],
 		["Attack", "%d per round" % sd.attack],
-		["Screens", "-%d per hit taken" % sd.shield],
+		["Screens", ("-%d per hit taken" % sd.shield) if sd.shield > 0 else "none"],
 		["Sensors", "%d lane%s" % [sd.sensor, "" if sd.sensor == 1 else "s"]],
 		["Supply", "%d cycles beyond our lanes" % sd.supply],
 		["Cost", Orders.cost_text(sd.cost)],

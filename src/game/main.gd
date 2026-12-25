@@ -10,7 +10,7 @@ const KEYS := {
 	"sheet_fleets": [KEY_F], "sheet_designer": [KEY_D], "sheet_research": [KEY_R], "sheet_diplomacy": [KEY_P],
 	"sheet_ledger": [KEY_L], "sheet_reports": [KEY_E], "sheet_log": [KEY_O], "system_chart": [KEY_V],
 	"explore": [KEY_X], "survey": [KEY_S], "next_fleet": [KEY_TAB], "home": [KEY_H, KEY_HOME], "brief": [KEY_F1],
-	"decisions": [KEY_N],
+	"decisions": [KEY_N], "frame_known": [KEY_G],
 }
 const SHEET_KEYS := {"sheet_fleets": "fleets", "sheet_designer": "designer", "sheet_research": "research",
 	"sheet_diplomacy": "diplomacy", "sheet_ledger": "ledger", "sheet_reports": "reports", "sheet_log": "log"}
@@ -35,15 +35,16 @@ var _quiet := false
 var _frame_log := PackedInt64Array()
 var _last_frame_us := 0
 var _measuring := false
+var _panning := false
 
 
 func _ready() -> void:
 	ensure_actions()
 	theme = ThemeBuilder.build()
 	_chart_root = _layer(1)
-	_sheet_root = _layer(2)
-	_overlay_root = _layer(3)
-	_title_root = _layer(4)
+	_title_root = _layer(2)
+	_sheet_root = _layer(3)
+	_overlay_root = _layer(4)
 	show_title()
 	if RoninCapture.enabled:
 		_tour.call_deferred()
@@ -54,7 +55,7 @@ func _layer(n: int) -> Control:
 	cl.layer = n
 	add_child(cl)
 	var root := Control.new()
-	root.set_anchors_preset(Control.PRESET_FULL_RECT)
+	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.theme = theme
 	cl.add_child(root)
@@ -534,6 +535,8 @@ func _do(action: String, shift: bool) -> void:
 		"home":
 			view.center_on(st.galaxy.star_pos[st.galaxy.home_star[0]])
 			session.select_star(st.galaxy.home_star[0])
+		"frame_known":
+			view.frame_rect(view.known_rect())
 		"system_chart":
 			var s := session.selected_star
 			if session.fleet_alive(session.selected_fleet):
@@ -575,14 +578,19 @@ func _process(_delta: float) -> void:
 	if _last_frame_us > 0:
 		_frame_log.append(now - _last_frame_us)
 	_last_frame_us = now
+	if _panning and view != null:
+		# Drift the camera so every layer and the labels redraw each frame.
+		view.center_on(view.camera.position + Vector2(3.0 / view.zoom_level(), 0.0))
 
 
-func _measure(frames: int) -> String:
+func _measure(frames: int, pan: bool = false) -> String:
 	_frame_log = PackedInt64Array()
 	_last_frame_us = 0
 	_measuring = true
+	_panning = pan
 	await RoninCapture.frames(frames + 1)
 	_measuring = false
+	_panning = false
 	var sorted := Array(_frame_log)
 	sorted.sort()
 	var total := 0
@@ -643,15 +651,17 @@ func _tour() -> void:
 	(sheet as ReportsSheet).open_latest_battle()
 	await RoninCapture.shot("08-encounter-report")
 	close_sheet()
-	view.fit()
+	view.frame_rect(view.known_rect())
 	session.select_star(-1)
 	await RoninCapture.frames(10)
 	await RoninCapture.shot("09-late-galaxy")
 	var m1: String = await _measure(240)
-	print("[perf] standard galaxy, cycle %d, fitted view: %s" % [session.st.turn, m1])
+	print("[perf] standard galaxy, cycle %d, charted region framed, still: %s" % [session.st.turn, m1])
+	var m1p: String = await _measure(240, true)
+	print("[perf] standard galaxy, cycle %d, camera panning every frame: %s" % [session.st.turn, m1p])
 	view.center_on(session.st.galaxy.star_pos[home], view.fit_zoom() * 4.0)
-	var m2: String = await _measure(240)
-	print("[perf] standard galaxy, zoomed on Sol: %s" % m2)
+	var m2: String = await _measure(240, true)
+	print("[perf] standard galaxy, zoomed on Sol, panning: %s" % m2)
 	open_pause()
 	await RoninCapture.shot("11-pause-menu")
 	_close_all_overlays()
@@ -661,7 +671,9 @@ func _tour() -> void:
 	await RoninCapture.frames(20)
 	await RoninCapture.shot("12-huge-galaxy")
 	var m3: String = await _measure(240)
-	print("[perf] huge galaxy (%d stars), fitted view: %s" % [session.st.galaxy.star_count, m3])
+	print("[perf] huge galaxy (%d stars), fitted view, still: %s" % [session.st.galaxy.star_count, m3])
+	var m4: String = await _measure(240, true)
+	print("[perf] huge galaxy (%d stars), fitted view, panning: %s" % [session.st.galaxy.star_count, m4])
 	RoninCapture.finish()
 
 

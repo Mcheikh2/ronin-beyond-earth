@@ -105,7 +105,7 @@ static func clear(node: Node) -> void:
 
 ## Fill a whole parent (anchors 0..1) with optional margins.
 static func fill(c: Control, margin: float = 0.0) -> Control:
-	c.set_anchors_preset(Control.PRESET_FULL_RECT)
+	c.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	c.offset_left = margin
 	c.offset_top = margin
 	c.offset_right = -margin

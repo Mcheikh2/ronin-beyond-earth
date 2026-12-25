@@ -28,14 +28,15 @@ var _toast_time := 0.0
 
 
 func _ready() -> void:
-	set_anchors_preset(Control.PRESET_FULL_RECT)
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_build_top()
+	_build_index()
 	_build_selection()
 	_build_feed()
 	_toast = UI.label("", 14, Pal.WHITE)
 	_toast.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_toast.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	_toast.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
 	_toast.offset_left = -420
 	_toast.offset_right = 420
 	_toast.offset_top = -78
@@ -55,7 +56,7 @@ func bind(s: Session, v: GalaxyView) -> void:
 
 func _build_top() -> void:
 	var bar := UI.panel("GhostPanel")
-	bar.set_anchors_preset(Control.PRESET_TOP_WIDE)
+	bar.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
 	bar.offset_bottom = 58
 	add_child(bar)
 	var row := UI.hbox(18)
@@ -98,12 +99,6 @@ func _build_top() -> void:
 	_decisions.focus_mode = Control.FOCUS_NONE
 	_decisions.visible = false
 	row.add_child(_decisions)
-	for item in SHEET_BUTTONS:
-		var b := UI.button("%s %s" % [item[0], item[1]], func() -> void: sheet_requested.emit(str(item[2])), "FlatButton")
-		b.focus_mode = Control.FOCUS_NONE
-		b.add_theme_font_size_override("font_size", 13)
-		b.tooltip_text = "%s (key %s)" % [str(item[0]).capitalize(), item[1]]
-		row.add_child(b)
 	var menu := UI.button("MENU", func() -> void: menu_requested.emit(), "FlatButton")
 	menu.focus_mode = Control.FOCUS_NONE
 	menu.add_theme_font_size_override("font_size", 13)
@@ -116,9 +111,32 @@ func _build_top() -> void:
 	row.add_child(end)
 
 
+## The chart room's index of sheets, down the left edge: one line per sheet with its key.
+func _build_index() -> void:
+	var p := UI.panel("GhostPanel")
+	p.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
+	p.offset_left = 16
+	p.offset_top = 72
+	add_child(p)
+	var v := UI.vbox(0)
+	p.add_child(v)
+	for item in SHEET_BUTTONS:
+		var b := UI.button("%-10s %s" % [item[0], item[1]], _sheet.bind(str(item[2])), "FlatButton")
+		b.focus_mode = Control.FOCUS_NONE
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		b.add_theme_font_size_override("font_size", 13)
+		b.custom_minimum_size.x = 150
+		b.tooltip_text = "%s (key %s)" % [str(item[0]).capitalize(), item[1]]
+		v.add_child(b)
+
+
+func _sheet(sheet_name: String) -> void:
+	sheet_requested.emit(sheet_name)
+
+
 func _build_selection() -> void:
 	_sel = UI.panel("GhostPanel")
-	_sel.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	_sel.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
 	_sel.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	_sel.offset_left = 16
 	_sel.offset_bottom = -16
@@ -132,7 +150,7 @@ func _build_selection() -> void:
 
 func _build_feed() -> void:
 	var p := UI.panel("GhostPanel")
-	p.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+	p.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
 	p.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	p.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	p.offset_right = -16
@@ -146,7 +164,7 @@ func _build_feed() -> void:
 	var head := UI.hbox()
 	head.add_child(UI.caption("Log"))
 	head.add_child(UI.spacer())
-	head.add_child(UI.caption("O for all"))
+	head.add_child(UI.caption("Full log: key O"))
 	v.add_child(head)
 	_feed = UI.vbox(1)
 	v.add_child(_feed)
@@ -323,7 +341,7 @@ func _star_panel(s: int) -> void:
 		_sel_body.add_child(UI.para("Beyond our charts. Survey ships and colonies extend what we can see.", 390, 13, Pal.DIM))
 		return
 	var cls: String = Rules.STAR_CLASSES[g.star_class[s]]
-	_sel_body.add_child(UI.label("CLASS %s   %d K   %d LANES" % [cls, g.star_temp[s], g.neighbours(s).size()], 13, Pal.CREAM))
+	_sel_body.add_child(UI.label("CLASS %s   %d K   %d LANE%s" % [cls, g.star_temp[s], g.neighbours(s).size(), "" if g.neighbours(s).size() == 1 else "S"], 13, Pal.CREAM))
 	var o := session.owner_shown(s)
 	if o >= 0:
 		_sel_body.add_child(UI.label("HELD BY THE %s" % st.empire_name(o), 13, Pal.civ(st, o)))
@@ -335,7 +353,7 @@ func _star_panel(s: int) -> void:
 		var best := 0.0
 		for p in g.planets_of(s):
 			best = maxf(best, st.habitability(0, p))
-		_sel_body.add_child(UI.label("%d PLANETS  %d BELTS   BEST HABITABILITY %.2f" % [g.star_planet_count[s], g.star_belt_count[s], best], 13, Pal.CREAM))
+		_sel_body.add_child(UI.label("%d PLANET%s  %d BELT%s   BEST HABITABILITY %.2f" % [g.star_planet_count[s], "" if g.star_planet_count[s] == 1 else "S", g.star_belt_count[s], "" if g.star_belt_count[s] == 1 else "S", best], 13, Pal.CREAM))
 	else:
 		_sel_body.add_child(UI.label("Planets unknown until surveyed.", 12, Pal.DIM))
 	var here := st.fleets_at(s)
