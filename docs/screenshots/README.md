@@ -31,3 +31,23 @@ cycles with the scripted player (`Autopilot`) making the Directorate's choices.
 
 The tour also measured frame times; the figures are in `ronin.project.json` (`performance`) and in
 `STATUS.md`.
+
+The twelve were captured again by the reviewer with the same command for version 0.1.1, after the
+review fixes (VERIFICATION.md). `03` to `12` came out byte for byte the same as the builder's
+captures; `01` and `02` differ only in the title's version label (v0.1.1) and the slowly turning
+backdrop.
+
+## Review captures
+
+Two captures taken by the reviewer (independent review, wave 2) with `tests/review_capture.gd`, which
+runs the real main scene in a 1600x900 window and sends the clicks and keys through
+`Input.parse_input_event`, as a player's would reach the game:
+
+```sh
+bash "$GODOT_ISO" --path . --resolution 1600x900 -s res://tests/review_capture.gd -- --out="E:/MCHEIKH - WORKSPACE/ronin-apps/games/ronin-beyond-earth/docs/screenshots"
+```
+
+| File | What it shows |
+|---|---|
+| `review-double-click-sol.png` | Sol's system chart at cycle 1 of seed 2026, opened by two clicks on the star itself while the Directorate's three fleets are docked there. Before the review fix those clicks selected a fleet and the chart never opened. |
+| `review-sheet-refusal.png` | The ship designer after SAVE CLASS with the name of a class already in service (PATHFINDER): the refusal, "A design named PATHFINDER already exists.", is written in the sheet's title line in the alert colour. Before the fix it was only heard, as the error sound. |
