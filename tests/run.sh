@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Runs every test suite headless and saves the output to tests/last-run.txt.
-# The exit code is the runner's: 0 when every check passed, 1 otherwise.
+# The exit code is the runner's: 0 when every check passed, else the number of failed tests (at most 125).
 # Usage: bash tests/run.sh            (uses $GODOT_ISO if set, else $GODOT, else "godot")
 set -u
 cd "$(dirname "$0")/.."

@@ -114,6 +114,12 @@ layer has a root `Control` that carries the theme built in code by `theme_builde
 borders, no rounded corners, Space Mono and Jost). Sheets are full-screen panels opened by keys; only
 one is open at a time. Overlays (cards) stack; Esc closes the top one.
 
+Every order's answer (`Session.said`) goes to the HUD's short message line at the bottom of the chart.
+A sheet covers that line, so each sheet also writes the answer in its own title line. The HUD's top
+bar stays in view above a sheet: its END CYCLE button closes the sheet and ends the cycle, while the
+Enter key does nothing while a sheet is open. On the chart, a docked fleet's marker is drawn above its
+star and picked there (`GalaxyView.marker_position`), so a click on the star itself selects the star.
+
 ## Saves
 
 `SaveIO` (`src/sim/save_io.gd`) writes:

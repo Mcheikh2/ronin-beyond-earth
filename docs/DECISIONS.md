@@ -134,3 +134,40 @@ release is a source archive of the final commit with checksums.
 plays a seeded campaign through its own interface and the scripted player, captures twelve frames and
 measures frame times with vsync off. During the 70-cycle fast-forward it skips autosaves and sounds
 (`_quiet`), which is the only difference from normal play.
+
+## Review (independent review, wave 2, 2026-12-25)
+
+Choices made by the reviewer while fixing what the review found. VERIFICATION.md has the evidence.
+
+**R1. A docked fleet is picked at its marker, not at its star.** Docked fleets were drawn 11 px above
+their star but picked within 11 px of the star's centre, so a click on a star with fleets in orbit
+selected a fleet and a double click never opened that star's chart (Sol at the start, and every
+world a colony ship reached). The pick now uses the drawn position (`GalaxyView.marker_position`,
+radius 8 px), so the glyph below stays the star's. Fleets on lanes are picked where they are drawn,
+as before, with the smaller radius.
+
+**R2. END CYCLE over an open sheet closes the sheet and ends the cycle.** The top bar stays in view
+above sheets, and its button did nothing there, silently. Disabling it instead would have changed
+how every sheet looks; closing the sheet matches what the click asks for. The Enter key still does
+nothing while a sheet is open, so typing a class name or pressing a focused button cannot end a
+cycle by accident.
+
+**R3. Order answers are written in the sheet's title line.** The HUD's message line is drawn under the
+sheets, so a refused order given on a sheet (for example a class name already taken) was only heard,
+as the error sound. Moving the HUD line above the sheets would have laid unboxed text over the sheet's
+own rows; the title line has room and changes nothing on the chart.
+
+**R4. Battle sides in a save must carry `colony` and `dealt`.** The reports sheet reads both; a
+crafted save without them loaded and then raised a script error when its report was opened. Saves
+written by the game always have both, so no real save is refused by the stricter check.
+
+**R5. The fixes are released as 0.1.1.** The 0.1.0 source archive in `builds/ronin-beyond-earth/`
+is replaced by the 0.1.1 archive; 0.1.0 can be rebuilt byte for byte from commit 272f46b with the same
+`git archive` command (SHA-256 3100f7c6...d179, checked by the reviewer).
+
+**R6. Not changed on purpose.** The save validator checks types, sizes and ranges but not every
+cross-reference (a hand-made file can, for example, put a colony and an outpost on one planet); fifteen
+such crafted saves loaded and played three cycles without an engine error, so the risk is limited to
+hand-edited files. The spiral arms are kept as generated (measured at about 1.8 to 2.2 times the
+star share of a featureless disc near the arms); whether they should read more strongly is a design
+question for the owner.

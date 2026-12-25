@@ -91,8 +91,8 @@ not .NET) and a GPU with OpenGL 3.3. No other dependency: the two addons it uses
 ```sh
 git clone <this repository> ronin-beyond-earth
 cd ronin-beyond-earth
-godot --path . --import     # first time only: imports fonts and icons
-godot --path .              # plays the game
+godot --headless --path . --import    # first time only: imports fonts and icons
+godot --path .                        # plays the game
 ```
 
 Or open `project.godot` in the Godot 4.5.1 editor and press F5.
@@ -103,7 +103,7 @@ No exported binaries are provided: Godot export templates were not available whe
 
 | Key or mouse | Action |
 |---|---|
-| Left click | Select a star or fleet (click a stack again to step through it) |
+| Left click | Select a star, or a fleet by its marker (a docked fleet's marker sits just above its star; click a stack again to step through it) |
 | Double click on a star, or V | Open the system chart |
 | Right click on a star | Send the selected fleet there |
 | Mouse wheel, `=` / `-` | Zoom in and out around the cursor |
@@ -111,7 +111,7 @@ No exported binaries are provided: Godot export templates were not available whe
 | Tab / Shift+Tab | Next / previous own fleet |
 | X | Selected fleet explores on its own (needs a survey lab) |
 | S | Survey the star the selected fleet is at |
-| Enter | End the cycle |
+| Enter, or the END CYCLE button | End the cycle (the button also works over an open sheet, which it closes; Enter does not) |
 | F, D, R, P, L, E, O | Fleets, Designer, Research, Diplomacy, Ledger, Reports, Log |
 | N | Open the waiting decisions |
 | H or Home | Centre on Sol |
