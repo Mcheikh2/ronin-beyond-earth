@@ -72,7 +72,7 @@ All twelve captures, with the command that made them, are listed in
   gifts. Trade routes pay both sides; prices follow supply and demand, with market shocks.
 * **Encounters and events.** Turn-based battles with a full report; the Quiet Builders' Sentinels guard
   rich systems; ten kinds of event (derelicts, migrants, plague along trade routes, stellar flares,
-  signals, treaty and peace offers, market shocks, Sentinel awakenings) keep firing all game.
+  rich seams, signals, treaty and peace offers, market shocks, Sentinel awakenings) keep firing all game.
 * **Victory and defeat.** Win by the Long Baseline Array (science), a Concord of every civilisation you
   met (alliance), or Dominance (60 % of settled worlds for five cycles). Lose if Earth falls, if you go
   bankrupt, or if a rival finishes the Array first. Victory paths can be switched off per campaign.
