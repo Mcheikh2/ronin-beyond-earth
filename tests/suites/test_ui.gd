@@ -334,3 +334,33 @@ func test_a_sheet_answers_orders_and_end_cycle_works_over_it() -> void:
 	check(main.get("sheet") == null, "END CYCLE closes the sheet")
 	eq(st.turn, turn + 1, "and ends the cycle")
 	await _stop()
+
+
+## A gift through the diplomacy sheet: the credits move and the gift is remembered. Contact is forced as
+## set-up, as test_diplomacy does (added in review, wave 2; the order was listed as untested).
+func test_a_gift_through_the_diplomacy_sheet() -> void:
+	await _start()
+	var st := await _campaign(97)
+	Diplomacy.first_contact(st, 0, 1)
+	main.call("open_sheet", "diplomacy", 1)
+	await _frames(1)
+	var sh: Sheet = main.get("sheet")
+	var gift: Button = null
+	for b in sh.find_children("*", "Button", true, false):
+		if (b as Button).text == "GIFT 25":
+			gift = b
+	check(gift != null and not gift.disabled, "the diplomacy sheet offers a gift of 25 credits")
+	var ours := st.stock(0, Rules.R_CREDITS)
+	var theirs := st.stock(1, Rules.R_CREDITS)
+	if gift != null:
+		gift.pressed.emit()
+	await _frames(1)
+	eq(st.stock(0, Rules.R_CREDITS), ours - 25, "25 credits leave our stock")
+	eq(st.stock(1, Rules.R_CREDITS), theirs + 25, "and reach theirs")
+	var memory := 0.0
+	for m in st.mem_kind.size():
+		if st.mem_from[m] == 1 and st.mem_to[m] == 0 and st.mem_kind[m] == Diplomacy.MEM_GIFT:
+			memory += st.mem_amount[m]
+	check(memory > 0.0, "they remember the gift (+%.1f)" % memory)
+	has_text((main.get("sheet") as Sheet)._note.text, "25 credits sent", "the sheet says so")
+	await _stop()
