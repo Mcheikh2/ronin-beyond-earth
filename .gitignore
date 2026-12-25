@@ -1,0 +1,14 @@
+# Godot
+.godot/
+.godot-home/
+*.translation
+export_presets.cfg
+/android/
+
+# Scratch (deleted before finishing unless VERIFICATION.md cites it)
+/scratch/
+
+# OS
+Thumbs.db
+.DS_Store
+desktop.ini
