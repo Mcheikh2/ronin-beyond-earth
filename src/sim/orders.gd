@@ -39,6 +39,9 @@ static func clean_name(text: String) -> String:
 		var c := ch.unicode_at(0)
 		if (c >= 65 and c <= 90) or (c >= 48 and c <= 57) or ch == " " or ch == "-" or ch == "'" or ch == ".":
 			out += ch
+		elif c == 9 or c == 10 or c == 13:
+			# Tabs and line breaks separate words like spaces do.
+			out += " "
 	out = out.strip_edges()
 	while out.contains("  "):
 		out = out.replace("  ", " ")

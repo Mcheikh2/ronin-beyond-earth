@@ -64,8 +64,16 @@ static func autosave_path() -> String:
 
 # --- encoding ---------------------------------------------------------------------------------------
 
+## Encode a game. Derived state is settled first (refresh), so the game that goes on after a save and the
+## game loaded from it start from exactly the same arrays.
 static func encode(st: GameState) -> PackedByteArray:
-	var payload := var_to_bytes(st.to_dict())
+	st.refresh()
+	return encode_dict(st.to_dict())
+
+
+## Wrap a state dictionary in the save layout. Public so tests can build damaged or foreign saves.
+static func encode_dict(d: Dictionary) -> PackedByteArray:
+	var payload := var_to_bytes(d)
 	var h := HashingContext.new()
 	h.start(HashingContext.HASH_SHA256)
 	h.update(payload)
@@ -275,12 +283,18 @@ static func from_dict(d: Dictionary) -> Dictionary:
 	var paths: Array = d["fl_path"]
 	if paths.size() != F:
 		return _fail("The save's fleet routes do not match its fleets.")
-	for p in paths:
+	for f in F:
+		var p: Variant = paths[f]
 		if typeof(p) != I32:
 			return _fail("The save's fleet routes have the wrong type.")
+		# A route runs lane by lane from where the fleet is (or is heading).
+		var prev := fl_next[f] if fl_next[f] >= 0 else fl_star[f]
 		for s in (p as PackedInt32Array):
 			if s < 0 or s >= S:
 				return _fail("The save's fleet routes point outside the galaxy.")
+			if not g.neighbours(prev).has(s):
+				return _fail("The save's fleet routes jump between stars that no lane joins.")
+			prev = s
 	for ev in (d["pending"] as Array):
 		if not _dict_ints(ev, ["id", "kind", "e", "star", "arg", "other", "turn"]):
 			return _fail("The save's pending events are malformed.")
@@ -303,6 +317,8 @@ static func from_dict(d: Dictionary) -> Dictionary:
 			return _fail("The save's trade record is malformed.")
 		if int(tr["r"]) < 0 or int(tr["r"]) >= R or int(tr["to"]) < 0 or int(tr["to"]) >= E or int(tr["from"]) < -1 or int(tr["from"]) >= E:
 			return _fail("The save's trade record is out of range.")
+		if (tr as Dictionary).has("partner") and (typeof(tr["partner"]) != TYPE_INT or int(tr["partner"]) < 0 or int(tr["partner"]) >= E):
+			return _fail("The save's trade record names no partner.")
 	# Everything checks out: build the state.
 	var st := GameState.new()
 	st.galaxy = g
@@ -388,7 +404,7 @@ static func save(st: GameState, path: String) -> Dictionary:
 		DirAccess.remove_absolute(tmp)
 		return {"ok": false, "msg": "The save could not be written completely; the previous save is untouched."}
 	if FileAccess.file_exists(path):
-		var cp := DirAccess.copy_absolute(path, path + ".bak")
+		var cp := DirAccess.copy_absolute(path, backup_path(path))
 		if cp != OK:
 			DirAccess.remove_absolute(tmp)
 			return {"ok": false, "msg": "Could not keep a backup of the previous save (error %d); nothing was changed." % cp}
@@ -417,15 +433,48 @@ static func load_file(path: String) -> Dictionary:
 	return decode(bytes)
 
 
-## A short description of a save for the load menu, without building the state.
+## A short description of a save for the load menu. Checks the header and checksum but does not build
+## the state, so a file described as a save can still be refused by [method load_file] on its contents.
 static func describe(path: String) -> String:
 	if not FileAccess.file_exists(path):
 		return "EMPTY"
-	var bytes := FileAccess.get_file_as_bytes(path)
+	var f := FileAccess.open(path, FileAccess.READ)
+	if f == null:
+		return "UNREADABLE"
+	var length := f.get_length()
+	if length > MAX_FILE:
+		f.close()
+		return "NOT A SAVE"
+	var bytes := f.get_buffer(length)
+	f.close()
 	if bytes.size() < HEADER_SIZE or bytes.slice(0, 8).get_string_from_ascii() != MAGIC:
 		return "NOT A SAVE"
-	var payload := bytes.slice(HEADER_SIZE)
-	var data: Variant = bytes_to_var(payload) if payload.size() < MAX_FILE else null
-	if typeof(data) != TYPE_DICTIONARY or typeof(data.get("turn")) != TYPE_INT or typeof(data.get("seed")) != TYPE_INT:
+	var head := StreamPeerBuffer.new()
+	head.big_endian = false
+	head.data_array = bytes.slice(8, HEADER_SIZE)
+	var version := head.get_u32()
+	var size := head.get_u64()
+	var digest := head.get_data(32)[1] as PackedByteArray
+	if version > FORMAT_VERSION:
+		return "NEWER VERSION"
+	if size != bytes.size() - HEADER_SIZE:
 		return "DAMAGED"
-	return "CYCLE %03d  SEED %d" % [int(data["turn"]), int(data["seed"])]
+	var payload := bytes.slice(HEADER_SIZE)
+	var h := HashingContext.new()
+	h.start(HashingContext.HASH_SHA256)
+	h.update(payload)
+	if h.finish() != digest:
+		return "DAMAGED"
+	var data: Variant = bytes_to_var(payload)
+	if typeof(data) != TYPE_DICTIONARY or typeof(data.get("turn")) != TYPE_INT or typeof(data.get("seed")) != TYPE_INT \
+			or typeof(data.get("size")) != TYPE_INT:
+		return "DAMAGED"
+	var size_name := "?"
+	if int(data["size"]) >= 0 and int(data["size"]) < Galaxy.SIZE_NAMES.size():
+		size_name = Galaxy.SIZE_NAMES[int(data["size"])]
+	return "CYCLE %03d  %s  SEED %d" % [int(data["turn"]), size_name, int(data["seed"])]
+
+
+## The backup kept beside a save: the save as it was before the last write.
+static func backup_path(path: String) -> String:
+	return path + ".bak"
