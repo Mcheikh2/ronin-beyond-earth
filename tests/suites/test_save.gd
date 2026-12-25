@@ -150,6 +150,16 @@ func test_wrong_types_and_values_are_refused() -> void:
 	pend.append({"id": 1, "kind": 99, "e": 0, "star": -1, "arg": 0, "other": -1, "turn": 1})
 	d["pending"] = pend
 	_refused(SaveIO.encode_dict(d), "out of range", "an event of an unknown kind")
+	# A battle side without the colony flag and damage figure the reports sheet reads (review, wave 2).
+	d = base.duplicate()
+	var side := {"owner": 0, "name": "SOL", "ships": 1, "lost": 0, "hp0": 10.0, "hp1": 10.0}
+	d["reports"] = [{"type": "battle", "turn": 3, "star": 0, "lines": PackedStringArray(), "summary": PackedStringArray(),
+		"outcome": "", "sides": [side], "series": [], "rounds": 0, "winner": 0}]
+	_refused(SaveIO.encode_dict(d), "battle side is malformed", "a battle side without its colony flag")
+	side["colony"] = false
+	side["dealt"] = 0.0
+	var res := SaveIO.decode(SaveIO.encode_dict(d))
+	check(bool(res["ok"]), "the same report with every field loads: %s" % str(res["msg"]))
 
 
 func test_saving_is_atomic_and_keeps_a_backup() -> void:

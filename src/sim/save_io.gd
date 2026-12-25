@@ -370,7 +370,8 @@ static func _check_report(rep: Variant, E: int, S: int) -> String:
 			for side in (r["sides"] as Array):
 				if typeof(side) != TYPE_DICTIONARY or typeof(side.get("owner")) != TYPE_INT or typeof(side.get("name")) != TYPE_STRING \
 						or typeof(side.get("ships")) != TYPE_INT or typeof(side.get("lost")) != TYPE_INT \
-						or typeof(side.get("hp0")) != TYPE_FLOAT or typeof(side.get("hp1")) != TYPE_FLOAT:
+						or typeof(side.get("hp0")) != TYPE_FLOAT or typeof(side.get("hp1")) != TYPE_FLOAT \
+						or typeof(side.get("colony")) != TYPE_BOOL or typeof(side.get("dealt")) != TYPE_FLOAT:
 					return "a battle side is malformed"
 				if int(side["owner"]) < -1 or int(side["owner"]) >= E:
 					return "a battle side names no civilisation"
