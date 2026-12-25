@@ -6,6 +6,29 @@ All notable changes are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-25
+
+Fixes from the independent review (wave 2); the evidence is in [VERIFICATION.md](VERIFICATION.md).
+
+### Fixed
+
+- A click on a star with fleets docked there (Sol at the start of every campaign, any world a colony
+  ship had reached) selected a fleet, so a double click never opened that star's chart. Docked fleets
+  are now picked at their marker, which is drawn just above the star.
+- An order refused on a sheet (a class name already taken, for example) was only heard as the error
+  sound, its message hidden under the sheet. Each sheet now writes the answer in its title line.
+- The END CYCLE button stays in view above an open sheet but did nothing there. It now closes the
+  sheet and ends the cycle (Enter still does nothing while a sheet is open).
+- A crafted save whose battle report lacked a side's colony flag or damage figure was accepted and
+  then raised a script error in the reports sheet. Such saves are now refused with a message.
+- README: the first-time import runs with `--headless`; `tests/run.sh`: the exit code is the number
+  of failed tests.
+
+### Added
+
+- Interface tests for the fixes and for a gift through the diplomacy sheet (85 tests, 635 checks).
+- `tests/review_capture.gd` and two review screenshots taken with real input events.
+
 ## [0.1.0] - 2026-12-25
 
 First playable slice.

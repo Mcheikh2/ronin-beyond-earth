@@ -8,10 +8,10 @@ hairlines, tabulated figures and one sodium-orange accent.
 
 ![The galaxy chart late in a campaign, with the Directorate's and the Tavhar's territory](docs/screenshots/09-late-galaxy.png)
 
-Status: **playable slice** (version 0.1.0). The full loop (explore, expand, research, meet, fight,
-win or lose) is playable with keyboard and mouse and is covered by 83 automated tests. There is no
+Status: **playable slice** (version 0.1.1). The full loop (explore, expand, research, meet, fight,
+win or lose) is playable with keyboard and mouse and is covered by 85 automated tests. There is no
 binary release: the game runs from source in Godot 4.5.1. See [STATUS.md](STATUS.md) for what is and is
-not done.
+not done, and [VERIFICATION.md](VERIFICATION.md) for the independent review of 0.1.0 and its fixes.
 
 ## Why
 
@@ -137,7 +137,7 @@ bash tests/run.sh
 # or: godot --headless --path . -s res://tests/run_tests.gd
 ```
 
-83 tests in 13 suites (galaxy, ships, economy, combat, diplomacy, events, orders, victory, save,
+85 tests in 13 suites (galaxy, ships, economy, combat, diplomacy, events, orders, victory, save,
 autoplay, audio, settings, interface), in about half a minute. The output is saved to `tests/last-run.txt`
 and the exit code is non-zero when any test fails. One suite deliberately feeds a damaged settings
 file, so one engine `ERROR:` line in the log is expected and labelled as such.

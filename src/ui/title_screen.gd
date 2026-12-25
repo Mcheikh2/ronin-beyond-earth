@@ -32,7 +32,7 @@ func _ready() -> void:
 	_menu.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	left.add_child(_menu)
 	left.add_child(UI.spacer(false))
-	left.add_child(UI.label("v0.1.0   GODOT 4.5.1   CODE MIT   ASSETS CC BY 4.0", 11, Pal.FAINT))
+	left.add_child(UI.label("v0.1.1   GODOT 4.5.1   CODE MIT   ASSETS CC BY 4.0", 11, Pal.FAINT))
 	build_menu()
 
 

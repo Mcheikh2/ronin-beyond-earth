@@ -7,7 +7,7 @@
   "description": "A turn-based space exploration and strategy game (a small 4X) in Godot 4.5.1 and GDScript. You run the Meridian Directorate from Sol: survey a seeded spiral galaxy of up to 2400 stars, design ships from hulls and modules, settle and mine worlds, research eighteen technologies, and meet three alien civilisations with their own AI, treaties, trade and wars. Battles, events and opinions are explained on screen, the same seed and orders always give the same game, and everything is drawn as hairline charts with one orange accent.",
   "problem": "There is no small, readable, open-source space 4X for Godot 4: the open games of the genre (FreeOrion, Open Realms of Stars) are large C++ or Java projects, and the genre's common complaints (numbers you cannot trace, thin diplomacy, events that dry up after the opening, late games decided early) remain open.",
   "audience": "Players of quiet, legible space strategy games; Godot developers who want a tested reference for a procedural galaxy, a deterministic turn-based simulation over packed arrays, and a validated save format.",
-  "differentiation": "Every number can be traced (opinion as named modifiers, battle reports with every roll, a ledger that accounts for every change); deterministic from seed and orders, proven by a save-reload-continue test; real star-class frequencies; rules against the snowball (administration costs, wariness of the strongest, Sentinels, plague on trade routes); a 1960s chart look instead of nebula art; plain GDScript with 83 headless tests.",
+  "differentiation": "Every number can be traced (opinion as named modifiers, battle reports with every roll, a ledger that accounts for every change); deterministic from seed and orders, proven by a save-reload-continue test; real star-class frequencies; rules against the snowball (administration costs, wariness of the strongest, Sentinels, plague on trade routes); a 1960s chart look instead of nebula art; plain GDScript with 85 headless tests.",
   "stack": [
     "Godot 4.5.1 (standard build)",
     "GDScript",
@@ -22,29 +22,31 @@
     "Technical artist"
   ],
   "status": "playable-slice",
-  "status_note": "The whole loop (explore, expand, research, meet, fight, win or lose) is built and exercised by 83 headless tests, including key and mouse events sent to the interface, a 200-cycle autoplay and a scripted capture tour. No human play session and no balance pass beyond the scripted player; runs from source only (no export templates).",
+  "status_note": "Version 0.1.1. The whole loop (explore, expand, research, meet, fight, win or lose) is built and exercised by 85 headless tests, including key and mouse events sent to the interface, a 200-cycle autoplay and a scripted capture tour. The independent review (wave 2) reproduced the clone, tests, launch and captures, played a campaign to cycle 61 through real input events, and fixed what it found in 0.1.1 (a double click on a star with docked fleets never opened its chart; order refusals on sheets were silent; END CYCLE did nothing over a sheet; a save-validation gap). No human play session and no balance pass beyond the scripted player; runs from source only (no export templates).",
   "working": [
     "Procedural spiral galaxy in four sizes (260, 520, 1000, 2400 stars), deterministic per seed, real star-class frequencies, planets of nine types and asteroid belts, planar hyperlanes reaching every star (test_galaxy)",
     "Galaxy chart: MultiMesh star field with constant-size glyphs, lanes, hatched territory, fleets; wheel zoom, drag pan (test_ui mouse test; captures 03, 09, 12)",
     "Fog of war: unknown, charted, visited, surveyed (captures 03, 09; test_orders movement on charted lanes)",
-    "System chart per star with orbits, planets, belts, colonies and the shipyard, opened by double click or V (capture 04, test_ui)",
+    "System chart per star with orbits, planets, belts, colonies and the shipyard, opened by double click or V, also on a star with docked fleets since 0.1.1 (capture 04, review capture review-double-click-sol, test_ui)",
     "Ship designer with blueprint, hull and module choice, power and technology checks, figures; saving classes (test_ships, test_ui, capture 05); retiring classes exercised by the AI in autoplay",
     "Fleets: build at yards, move along lanes with supply, explore and survey on their own, merge, split, rename, scrap (test_orders, test_ui)",
     "Colonisation, outposts and resource extraction; four resources with growth, taxes, administration costs, debt and bankruptcy; ledger identity checked every cycle (test_economy, test_orders)",
     "Research: eighteen technologies in five fields, laboratory grants, the Long Baseline Array project (test_economy, test_victory, test_autoplay, capture 06)",
     "Three alien civilisations with AI that explores, settles, researches, designs, builds, trades and wars (test_autoplay, test_diplomacy)",
     "Diplomacy states: unmet, contact, peace, treaties (non-aggression, trade, research, alliance), war, truce; opinion as a sum of named reasons (test_diplomacy, capture 07)",
+    "Gifts of credits through the diplomacy sheet: the credits move and the gift is remembered (test_ui since 0.1.1; also played through real input in the review)",
+    "Order answers: on the chart in the HUD's message line, on an open sheet in its title line (since 0.1.1); END CYCLE also works over an open sheet (test_ui, review capture review-sheet-refusal)",
     "Trade routes and prices from supply and demand with market shocks (test_economy)",
     "Deterministic battles with round-by-round reports and fire logs; Quiet Builder Sentinels; sieges (test_combat, capture 08)",
     "Ten kinds of dynamic event, with decision cards and defaults (test_events, test_ui, capture 10)",
     "Victories (Long Baseline, Concord, Dominance) with per-campaign switches; defeats (homeworld lost, bankruptcy, rival Array) (test_victory, test_ui)",
     "Title screen, new-campaign card, pause menu, settings persisted to user://settings.cfg, mission brief of seven steps (test_ui, test_settings, captures 01, 02, 11)",
-    "Versioned binary saves with SHA-256, full field validation, atomic write with read-back and .bak backup; three slots plus autosave; damaged, truncated, foreign, newer and wrong-typed files refused with clear messages (test_save, test_ui)",
+    "Versioned binary saves with SHA-256, full field validation, atomic write with read-back and .bak backup; three slots plus autosave; damaged, truncated, foreign, newer and wrong-typed files refused with clear messages; every field's type, size and range checked, not every cross-reference (test_save, test_ui; review: 78 save and reload round trips in four long games of up to 300 cycles with no mismatch)",
     "Save, reload and continue gives an identical game (test_save: test_a_loaded_game_continues_identically)",
     "Synthesised music loop and eleven cues: no clipping, no DC offset, no clicks at loop seams or note ends, loudness recorded (test_audio)",
     "Keyboard shortcuts for sheets and actions; mouse selection, double click, drag and right-click courses (test_ui)",
     "Headless campaign example and per-size benchmark (examples/headless_campaign.gd)",
-    "Newcomer path: a fresh clone imports cleanly, passes all 83 tests and launches windowed without errors"
+    "Newcomer path: a fresh clone imports cleanly, passes every test and launches windowed without errors (reproduced in the review on a clone of 0.1.0: 83 of 83 tests)"
   ],
   "missing": [
     "Native exported builds: Godot export templates are not installed on the build machine, so the release is a source archive"
@@ -52,8 +54,7 @@
   "untested": [
     "A human play session from start to finish; game feel and balance beyond the scripted player",
     "Window mode, resolution and interface scale as seen on screen (saved and applied in tests, captured only at 1600x900)",
-    "The gift order (handing credits to a civilisation); the opinion memory of gifts is tested",
-    "Linux and macOS",
+    "Linux and macOS, and loading a save made on another operating system (the galaxy is regenerated with the platform's floating-point maths and checked against a fingerprint)",
     "The GitHub Actions workflow (written, never run)"
   ],
   "known_limitations": [
@@ -61,6 +62,8 @@
     "The system view opens as a chart sheet (double click or V) rather than by a continuous zoom from the galaxy chart",
     "Late in long games stockpiles grow with nothing to spend them on (10,065 credits at cycle 201 on seed 7, huge galaxy, victories off)",
     "The AI decides cycle by cycle from scored rules and makes no long-term plans",
+    "QUIT and QUIT TO TITLE ask for no confirmation; orders given since the last autosave (end of the previous cycle) are lost",
+    "The save validator checks types, sizes and ranges but not every cross-reference: a hand-edited file can hold an impossible but harmless state (docs/DECISIONS.md R6)",
     "English only; no gamepad",
     "The name shares its subtitle with Sid Meier's Civilization: Beyond Earth (2014); flagged in docs/DECISIONS.md D1"
   ],
@@ -76,13 +79,13 @@
   "build": {
     "ran": true,
     "ok": true,
-    "command": "git archive --format=zip --prefix=ronin-beyond-earth-0.1.0/ -o \"../../builds/ronin-beyond-earth/ronin-beyond-earth-0.1.0-source.zip\" HEAD   (run in games/ronin-beyond-earth; source archive, no export templates)",
-    "artifact": "builds/ronin-beyond-earth/ronin-beyond-earth-0.1.0-source.zip",
+    "command": "git archive --format=zip --prefix=ronin-beyond-earth-0.1.1/ -o \"../../builds/ronin-beyond-earth/ronin-beyond-earth-0.1.1-source.zip\" HEAD   (run in games/ronin-beyond-earth; source archive, no export templates; rebuilt by the reviewer from the final commit, see builds/ronin-beyond-earth/BUILD.txt)",
+    "artifact": "builds/ronin-beyond-earth/ronin-beyond-earth-0.1.1-source.zip",
     "date": "2026-12-25"
   },
   "tests": {
     "ran": true,
-    "passed": 83,
+    "passed": 85,
     "failed": 0,
     "skipped": 0,
     "command": "bash tests/run.sh",
@@ -161,6 +164,18 @@
       "caption": "A new campaign on a huge galaxy (2400 stars) zoomed out to the whole spiral with distance rings",
       "kind": "godot",
       "command": "bash \"$GODOT_ISO\" --path . --resolution 1600x900 -- --ronin-shots=\"E:/MCHEIKH - WORKSPACE/ronin-apps/games/ronin-beyond-earth/docs/screenshots\""
+    },
+    {
+      "file": "docs/screenshots/review-double-click-sol.png",
+      "caption": "Review capture: Sol's system chart at cycle 1, opened by two real clicks on the star while three fleets are docked there (fixed in 0.1.1)",
+      "kind": "godot",
+      "command": "bash \"$GODOT_ISO\" --path . --resolution 1600x900 -s res://tests/review_capture.gd -- --out=\"E:/MCHEIKH - WORKSPACE/ronin-apps/games/ronin-beyond-earth/docs/screenshots\""
+    },
+    {
+      "file": "docs/screenshots/review-sheet-refusal.png",
+      "caption": "Review capture: the ship designer after SAVE CLASS with a name already in service; the refusal is written in the sheet's title line (since 0.1.1)",
+      "kind": "godot",
+      "command": "bash \"$GODOT_ISO\" --path . --resolution 1600x900 -s res://tests/review_capture.gd -- --out=\"E:/MCHEIKH - WORKSPACE/ronin-apps/games/ronin-beyond-earth/docs/screenshots\""
     }
   ],
   "performance": [
@@ -238,8 +253,20 @@
     },
     {
       "metric": "Full test suite",
-      "value": "83 tests, 619 checks in 25.0 s",
+      "value": "85 tests, 635 checks in 30.2 s (0.1.1); the builder's run of 0.1.0 gave 83 tests, 619 checks in 25.0 s",
       "method": "bash tests/run.sh",
+      "date": "2026-12-25"
+    },
+    {
+      "metric": "Frame time, review re-run of the capture tour on 0.1.1",
+      "value": "standard still mean 0.71 ms (worst 1.17); standard moving 1.78 ms (worst 3.32); zoomed on Sol moving 2.78 ms (worst 4.38); huge still 0.68 ms (worst 1.70); huge moving 2.62 ms (worst 4.46)",
+      "method": "same tour and method as the builder's figures above, run by the reviewer; with the processor at 100% (another review run) the worst frame was 8.69 ms",
+      "date": "2026-12-25"
+    },
+    {
+      "metric": "Simulation tick, review re-run of --bench",
+      "value": "means small 6.79 ms, standard 9.22 ms, large 11.97 ms, huge 27.50 ms (huge worst 44.48 ms)",
+      "method": "examples/headless_campaign.gd --bench as above, run by the reviewer with the processor 62 to 71% busy; at 100% the means were 10.13, 9.81, 17.56 and 33.77 ms (huge worst 100.29 ms)",
       "date": "2026-12-25"
     }
   ],
@@ -253,10 +280,19 @@
     "Smarter AI wars and more events"
   ],
   "review": {
-    "verdict": "not reviewed",
-    "by": "",
-    "date": "",
-    "open_issues": []
+    "verdict": "verified-with-issues",
+    "by": "verify agent, wave 2",
+    "date": "2026-12-25",
+    "open_issues": [
+      "medium: no human play session; game feel and balance are checked only by the scripted player and the review's scripted real-input campaign (which found an interaction bug the 83 tests had missed, fixed in 0.1.1)",
+      "low: QUIT and QUIT TO TITLE ask for no confirmation; orders given since the last autosave are lost",
+      "low: the save validator checks types, sizes and ranges but not cross-references; 15 crafted, checksum-valid saves with impossible states loaded and played 3 cycles without an engine error",
+      "low: determinism across operating systems is untested; the galaxy is regenerated with the platform's floating-point maths and checked against a fingerprint, so a save moved between operating systems could be refused",
+      "low: the spiral arms read weakly (1.8 to 2.2 times the star share of a featureless disc near the arms); the huge galaxy looks like a ringed disc more than a spiral",
+      "low: minor overlaps on the chart (lane lines through star names; a distance-ring label under the mission brief's edge at cycle 1)",
+      "low: no native builds (export templates not installed) and the GitHub Actions workflow has never run",
+      "low: the test runner accepts an expected engine error by count, not by content (tests/run_tests.gd), so in test_damaged_file_gives_defaults a different error could take the expected one's place unnoticed"
+    ]
   },
   "updated": "2026-12-25"
 }
