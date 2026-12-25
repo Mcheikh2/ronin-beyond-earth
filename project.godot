@@ -16,6 +16,8 @@ boot_splash/show_image=false
 [autoload]
 
 RoninCapture="*res://addons/ronin_capture/ronin_capture.gd"
+Settings="*res://src/game/settings.gd"
+Sound="*res://src/audio/sound.gd"
 
 [display]
 

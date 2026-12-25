@@ -14,6 +14,8 @@ const FORMAT_VERSION := 1
 const HEADER_SIZE := 52
 const MAX_FILE := 64 * 1024 * 1024
 const SAVE_DIR := "user://saves"
+## Where slots and the autosave go. Tests point it elsewhere so they never touch a player's saves.
+static var save_dir := SAVE_DIR
 
 const I32 := TYPE_PACKED_INT32_ARRAY
 const I64 := TYPE_PACKED_INT64_ARRAY
@@ -55,11 +57,11 @@ const SCALARS := {
 
 
 static func slot_path(slot: int) -> String:
-	return "%s/slot%d.rbe" % [SAVE_DIR, slot]
+	return "%s/slot%d.rbe" % [save_dir, slot]
 
 
 static func autosave_path() -> String:
-	return "%s/autosave.rbe" % SAVE_DIR
+	return "%s/autosave.rbe" % save_dir
 
 
 # --- encoding ---------------------------------------------------------------------------------------

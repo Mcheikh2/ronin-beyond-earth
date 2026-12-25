@@ -1,0 +1,63 @@
+class_name Sheet
+extends PanelContainer
+## A full-screen sheet over the chart (system chart, designer, research, diplomacy and the rest). Each has
+## a title line and a close button; Esc closes it too.
+
+signal closed
+
+var session: Session
+var body: VBoxContainer
+var _title: Label
+var _sub: Label
+
+
+func _init() -> void:
+	theme_type_variation = "SheetPanel"
+	set_anchors_preset(Control.PRESET_FULL_RECT)
+	offset_left = 20
+	offset_top = 66
+	offset_right = -20
+	offset_bottom = -14
+
+
+func setup(s: Session, title: String, subtitle: String = "") -> void:
+	session = s
+	var v := UI.vbox(8)
+	add_child(v)
+	var head := UI.hbox(16)
+	_title = UI.heading(title, 28)
+	head.add_child(_title)
+	_sub = UI.label(subtitle, 13, Pal.DIM)
+	_sub.size_flags_vertical = Control.SIZE_SHRINK_END
+	head.add_child(_sub)
+	head.add_child(UI.spacer())
+	var close := UI.button("CLOSE  ESC", func() -> void: closed.emit(), "FlatButton")
+	close.focus_mode = Control.FOCUS_NONE
+	head.add_child(close)
+	v.add_child(head)
+	v.add_child(UI.hline())
+	body = UI.vbox(10)
+	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	v.add_child(body)
+
+
+func set_heading(title: String, subtitle: String = "") -> void:
+	_title.text = title
+	_sub.text = subtitle
+
+
+## Rebuild from the current state. Sheets override this.
+func refresh() -> void:
+	pass
+
+
+## A row of label/value pairs in a two-column grid.
+static func facts(rows: Array, label_width: int = 150) -> GridContainer:
+	var g := UI.grid(2, 12, 3)
+	for r in rows:
+		var l := UI.caption(str(r[0]))
+		l.custom_minimum_size.x = label_width
+		g.add_child(l)
+		var v := UI.label(str(r[1]), 14, r[2] if r.size() > 2 else Pal.CREAM)
+		g.add_child(v)
+	return g
