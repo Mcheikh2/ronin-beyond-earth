@@ -1,7 +1,8 @@
 class_name Sheet
 extends PanelContainer
 ## A full-screen sheet over the chart (system chart, designer, research, diplomacy and the rest). Each has
-## a title line and a close button; Esc closes it too.
+## a title line and a close button; Esc closes it too. The title line also shows the answer to the last
+## order given while the sheet is open, since the chart's own short messages are hidden under the sheet.
 
 signal closed
 
@@ -9,6 +10,7 @@ var session: Session
 var body: VBoxContainer
 var _title: Label
 var _sub: Label
+var _note: Label
 
 
 func _init() -> void:
@@ -30,7 +32,13 @@ func setup(s: Session, title: String, subtitle: String = "") -> void:
 	_sub = UI.label(subtitle, 13, Pal.DIM)
 	_sub.size_flags_vertical = Control.SIZE_SHRINK_END
 	head.add_child(_sub)
-	head.add_child(UI.spacer())
+	_note = UI.label("", 13, Pal.CREAM)
+	_note.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_note.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_note.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_note.clip_text = true
+	_note.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	head.add_child(_note)
 	var close := UI.button("CLOSE  ESC", func() -> void: closed.emit(), "FlatButton")
 	close.focus_mode = Control.FOCUS_NONE
 	head.add_child(close)
@@ -39,6 +47,14 @@ func setup(s: Session, title: String, subtitle: String = "") -> void:
 	body = UI.vbox(10)
 	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	v.add_child(body)
+	s.said.connect(_on_said)
+
+
+## The answer to an order given on this sheet: a refusal in the alert colour, so it is read and not only
+## heard (the error sound).
+func _on_said(text: String, ok: bool) -> void:
+	_note.text = text
+	_note.add_theme_color_override("font_color", Pal.CREAM if ok else Pal.ALERT)
 
 
 func set_heading(title: String, subtitle: String = "") -> void:

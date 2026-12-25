@@ -274,6 +274,20 @@ func test_mouse_on_the_chart() -> void:
 	eq(str(main.get("sheet_name")), "system", "a double click opens its system chart")
 	main.call("close_sheet")
 	await _frames(1)
+	# Our fleets are docked at home. A double click on the star itself still opens its chart, and a click
+	# on a fleet's marker, drawn above the star, selects that fleet (found in review, wave 2).
+	check(not st.fleets_at(home).is_empty(), "our fleets start docked at home")
+	var hp := view.world_to_screen(st.galaxy.star_pos[home])
+	for i in 2:
+		_mouse(view, MOUSE_BUTTON_LEFT, hp, true)
+		_mouse(view, MOUSE_BUTTON_LEFT, hp, false)
+	eq(str(main.get("sheet_name")), "system", "a double click on a star with docked fleets opens its chart")
+	main.call("close_sheet")
+	await _frames(1)
+	var mp := view.world_to_screen(view.marker_position(st.fleets_at(home)[0]))
+	_mouse(view, MOUSE_BUTTON_LEFT, mp, true)
+	_mouse(view, MOUSE_BUTTON_LEFT, mp, false)
+	check(st.fleets_at(home).has(s.selected_fleet), "a click on a docked fleet's marker selects a fleet there")
 	# Dragging with the left button pans the chart.
 	var c0 := view.camera.position
 	_mouse(view, MOUSE_BUTTON_LEFT, Vector2(800, 450), true)
@@ -292,4 +306,31 @@ func test_mouse_on_the_chart() -> void:
 	s.select_fleet(guard)
 	_mouse(view, MOUSE_BUTTON_RIGHT, view.world_to_screen(st.galaxy.star_pos[next]), true)
 	eq(st.fl_dest[guard], next, "a right click sets the course")
+	await _stop()
+
+
+## An order refused on a sheet is explained on the sheet (the chart's messages are hidden under it), and
+## the END CYCLE button, which stays in view above a sheet, closes the sheet and ends the cycle (found in
+## review, wave 2).
+func test_a_sheet_answers_orders_and_end_cycle_works_over_it() -> void:
+	await _start()
+	var st := await _campaign(95)
+	main.call("open_sheet", "designer")
+	await _frames(1)
+	var ds: DesignerSheet = main.get("sheet")
+	var taken := st.des_name[st.designs_of(0)[0]]
+	ds._name.text = taken
+	ds._save()
+	has_text(ds._note.text, "already exists", "a refused design is explained on the sheet")
+	var turn := st.turn
+	var end: Button = null
+	for b in (main.get("hud") as Node).find_children("*", "Button", true, false):
+		if (b as Button).text == "END CYCLE":
+			end = b
+	check(end != null and end.is_visible_in_tree(), "the END CYCLE button is shown")
+	if end != null:
+		end.pressed.emit()
+	await _frames(1)
+	check(main.get("sheet") == null, "END CYCLE closes the sheet")
+	eq(st.turn, turn + 1, "and ends the cycle")
 	await _stop()

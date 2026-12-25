@@ -212,9 +212,13 @@ func _on_changed() -> void:
 		brief.refresh()
 
 
+## Resolve the cycle. The END CYCLE button stays in view above an open sheet, so a click on it closes the
+## sheet first; the Enter key does nothing while a sheet is open (see _do).
 func end_cycle() -> void:
-	if session == null or not overlays.is_empty() or sheet != null:
+	if session == null or not overlays.is_empty():
 		return
+	if sheet != null:
+		close_sheet(true)
 	if session.st.outcome != GameState.OUT_NONE:
 		_show_game_over()
 		return

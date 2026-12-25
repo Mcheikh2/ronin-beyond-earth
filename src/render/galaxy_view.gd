@@ -16,6 +16,9 @@ const TERRITORY_SHADER := preload("res://src/render/territory.gdshader")
 const ZOOM_MAX := 40.0
 const PAN_SPEED := 900.0
 const RING_STEP := 20.0
+## Docked fleets are drawn this far (in screen pixels) above their star, and picked there.
+const DOCKED_OFFSET := Vector2(0, -11)
+const FLEET_PICK_RADIUS := 8.0
 
 
 class DrawLayer extends Node2D:
@@ -241,14 +244,23 @@ func pick_star(screen_pos: Vector2) -> int:
 	return session.st.galaxy.star_at(w, 14.0 / camera.zoom.x)
 
 
-## The fleet under the cursor; repeated clicks on a stack step through it.
+## Where a fleet's marker is drawn: on its lane when under way, above its star when docked (so that the
+## star glyph itself stays clickable).
+func marker_position(f: int) -> Vector2:
+	var p: Vector2 = _fleet_pos[f]
+	if session.st.fl_next[f] < 0:
+		p += DOCKED_OFFSET / camera.zoom.x
+	return p
+
+
+## The fleet whose marker is under the cursor; repeated clicks on a stack step through it. A click on
+## the star glyph below a docked fleet picks the star, not the fleet.
 func pick_fleet(screen_pos: Vector2) -> int:
 	var w := screen_to_world(screen_pos)
-	var r := 11.0 / camera.zoom.x
+	var r := FLEET_PICK_RADIUS / camera.zoom.x
 	var hits: Array = []
 	for f in _fleet_order:
-		var p: Vector2 = _fleet_pos[f]
-		if p.distance_to(w) <= r:
+		if marker_position(f).distance_to(w) <= r:
 			hits.append(f)
 	if hits.is_empty():
 		return -1
@@ -566,7 +578,7 @@ func _draw_marks(layer: Node2D) -> void:
 		var dir := Vector2.UP
 		if st.fl_next[f] >= 0:
 			dir = (g.star_pos[st.fl_next[f]] - g.star_pos[st.fl_star[f]]).normalized()
-		var off := Vector2(0, -11) * px if st.fl_next[f] < 0 else Vector2.ZERO
+		var off := DOCKED_OFFSET * px if st.fl_next[f] < 0 else Vector2.ZERO
 		var tip := p + off + dir * 6.0 * px
 		var side := dir.orthogonal() * 4.5 * px
 		var back := p + off - dir * 3.5 * px
