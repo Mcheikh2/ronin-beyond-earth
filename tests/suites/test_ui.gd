@@ -242,3 +242,54 @@ func test_decision_cards_and_the_end() -> void:
 	await _frames(1)
 	check(main.get("title") != null and main.get("session") == null, "back to the title")
 	await _stop()
+
+
+func _mouse(view: GalaxyView, button: MouseButton, pos: Vector2, pressed: bool) -> void:
+	var ev := InputEventMouseButton.new()
+	ev.button_index = button
+	ev.position = pos
+	ev.pressed = pressed
+	view._unhandled_input(ev)
+
+
+func test_mouse_on_the_chart() -> void:
+	await _start()
+	var st := await _campaign()
+	var view: GalaxyView = main.get("view")
+	var s: Session = main.get("session")
+	var home := st.galaxy.home_star[0]
+	var next := st.galaxy.neighbours(home)[0]
+	# The wheel zooms in around the cursor.
+	var z0 := view.camera.zoom.x
+	_mouse(view, MOUSE_BUTTON_WHEEL_UP, view.world_to_screen(st.galaxy.star_pos[home]), true)
+	check(view.camera.zoom.x > z0, "the wheel zooms in (%.3f to %.3f)" % [z0, view.camera.zoom.x])
+	await _frames(2)
+	# A click selects the star under the cursor; a second click on it opens its system chart.
+	var p := view.world_to_screen(st.galaxy.star_pos[next])
+	_mouse(view, MOUSE_BUTTON_LEFT, p, true)
+	_mouse(view, MOUSE_BUTTON_LEFT, p, false)
+	eq(s.selected_star, next, "a click selects the star under the cursor")
+	_mouse(view, MOUSE_BUTTON_LEFT, p, true)
+	_mouse(view, MOUSE_BUTTON_LEFT, p, false)
+	eq(str(main.get("sheet_name")), "system", "a double click opens its system chart")
+	main.call("close_sheet")
+	await _frames(1)
+	# Dragging with the left button pans the chart.
+	var c0 := view.camera.position
+	_mouse(view, MOUSE_BUTTON_LEFT, Vector2(800, 450), true)
+	var mm := InputEventMouseMotion.new()
+	mm.position = Vector2(860, 450)
+	mm.relative = Vector2(60, 0)
+	view._unhandled_input(mm)
+	_mouse(view, MOUSE_BUTTON_LEFT, Vector2(860, 450), false)
+	check(view.camera.position.x < c0.x, "a drag to the right moves the chart with the cursor")
+	await _frames(2)
+	# A right click gives the selected fleet a course to the star under the cursor.
+	var guard := -1
+	for f in st.fleets_of(0):
+		if st.fl_name[f] == "GUARD 1":
+			guard = f
+	s.select_fleet(guard)
+	_mouse(view, MOUSE_BUTTON_RIGHT, view.world_to_screen(st.galaxy.star_pos[next]), true)
+	eq(st.fl_dest[guard], next, "a right click sets the course")
+	await _stop()
