@@ -41,7 +41,7 @@
     "Ten kinds of dynamic event, with decision cards and defaults (test_events, test_ui, capture 10)",
     "Victories (Long Baseline, Concord, Dominance) with per-campaign switches; defeats (homeworld lost, bankruptcy, rival Array) (test_victory, test_ui)",
     "Title screen, new-campaign card, pause menu, settings persisted to user://settings.cfg, mission brief of seven steps (test_ui, test_settings, captures 01, 02, 11)",
-    "Versioned binary saves with SHA-256, full field validation, atomic write with read-back and .bak backup; three slots plus autosave; damaged, truncated, foreign, newer and wrong-typed files refused with clear messages; every field's type, size and range checked, not every cross-reference (test_save, test_ui; review: 78 save and reload round trips in four long games of up to 300 cycles with no mismatch)",
+    "Versioned binary saves with SHA-256, full field validation, atomic write with read-back and .bak backup; three slots plus autosave; damaged, truncated, foreign, newer and wrong-typed files refused with clear messages; every field's type, size and range checked, not every cross-reference (test_save, test_ui; review: 78 encode, decode and digest round trips of the save format in four long games of up to 300 cycles, no mismatch)",
     "Save, reload and continue gives an identical game (test_save: test_a_loaded_game_continues_identically)",
     "Synthesised music loop and eleven cues: no clipping, no DC offset, no clicks at loop seams or note ends, loudness recorded (test_audio)",
     "Keyboard shortcuts for sheets and actions; mouse selection, double click, drag and right-click courses (test_ui)",
