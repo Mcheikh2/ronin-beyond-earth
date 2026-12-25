@@ -4,29 +4,259 @@
   "code": "G06",
   "category": "game",
   "tagline": "Space exploration and strategy on a procedural galaxy, drawn as a 1960s mission-planning chart.",
-  "description": "Work in progress. A turn-based space exploration and strategy game in Godot 4.5.1 and GDScript: a seeded spiral galaxy, star systems with planets and asteroid belts, ship design, fleets on hyperlanes, colonies, research, alien civilisations with diplomacy and trade, encounters and dynamic events.",
-  "problem": "To be filled from research/ronin-beyond-earth.md.",
-  "audience": "Players of space 4X and exploration strategy games; Godot developers who want a readable, tested galaxy simulation in GDScript.",
-  "differentiation": "To be filled from research/ronin-beyond-earth.md.",
-  "stack": ["Godot 4.5.1 (standard build)", "GDScript", "GL Compatibility renderer"],
+  "description": "A turn-based space exploration and strategy game (a small 4X) in Godot 4.5.1 and GDScript. You run the Meridian Directorate from Sol: survey a seeded spiral galaxy of up to 2400 stars, design ships from hulls and modules, settle and mine worlds, research eighteen technologies, and meet three alien civilisations with their own AI, treaties, trade and wars. Battles, events and opinions are explained on screen, the same seed and orders always give the same game, and everything is drawn as hairline charts with one orange accent.",
+  "problem": "There is no small, readable, open-source space 4X for Godot 4: the open games of the genre (FreeOrion, Open Realms of Stars) are large C++ or Java projects, and the genre's common complaints (numbers you cannot trace, thin diplomacy, events that dry up after the opening, late games decided early) remain open.",
+  "audience": "Players of quiet, legible space strategy games; Godot developers who want a tested reference for a procedural galaxy, a deterministic turn-based simulation over packed arrays, and a validated save format.",
+  "differentiation": "Every number can be traced (opinion as named modifiers, battle reports with every roll, a ledger that accounts for every change); deterministic from seed and orders, proven by a save-reload-continue test; real star-class frequencies; rules against the snowball (administration costs, wariness of the strongest, Sentinels, plague on trade routes); a 1960s chart look instead of nebula art; plain GDScript with 83 headless tests.",
+  "stack": [
+    "Godot 4.5.1 (standard build)",
+    "GDScript",
+    "GL Compatibility renderer",
+    "Ronin Sim 0.1.0 (vendored, PCG32)"
+  ],
   "license": "MIT (code) + CC BY 4.0 (assets)",
-  "roles": ["Godot engineer", "Simulation engineer", "Game designer", "Technical artist"],
-  "status": "incomplete",
-  "status_note": "Started 2026-12-25. Plan: research, architecture, simulation core (galaxy, economy, ships, encounters, diplomacy, trade, events, AI), save/load, rendering (galaxy and system views), UI screens, tests with a 200-turn autoplay, capture tour, open-source package. Nothing is built yet.",
-  "working": [],
-  "missing": ["Everything: work has just started"],
-  "untested": [],
-  "known_limitations": ["Godot export templates are not installed: the game runs from source with Godot 4.5.1"],
-  "dependencies": ["Godot 4.5.1 standard build"],
-  "install": "not written yet",
-  "launch": "not written yet",
-  "test_command": "not written yet",
-  "build": { "ran": false, "ok": false, "command": "", "artifact": null, "date": "2026-12-25" },
-  "tests": { "ran": false, "passed": 0, "failed": 0, "skipped": 0, "command": "", "log": "tests/last-run.txt", "date": "2026-12-25" },
-  "screenshots": [],
-  "performance": [],
-  "blockers": [],
-  "next_milestones": ["Research", "Architecture", "Simulation core with tests"],
-  "review": { "verdict": "not reviewed", "by": "", "date": "", "open_issues": [] },
+  "roles": [
+    "Godot engineer",
+    "Simulation engineer",
+    "Game designer",
+    "Technical artist"
+  ],
+  "status": "playable-slice",
+  "status_note": "The whole loop (explore, expand, research, meet, fight, win or lose) is built and exercised by 83 headless tests, including key and mouse events sent to the interface, a 200-cycle autoplay and a scripted capture tour. No human play session and no balance pass beyond the scripted player; runs from source only (no export templates).",
+  "working": [
+    "Procedural spiral galaxy in four sizes (260, 520, 1000, 2400 stars), deterministic per seed, real star-class frequencies, planets of nine types and asteroid belts, planar hyperlanes reaching every star (test_galaxy)",
+    "Galaxy chart: MultiMesh star field with constant-size glyphs, lanes, hatched territory, fleets; wheel zoom, drag pan (test_ui mouse test; captures 03, 09, 12)",
+    "Fog of war: unknown, charted, visited, surveyed (captures 03, 09; test_orders movement on charted lanes)",
+    "System chart per star with orbits, planets, belts, colonies and the shipyard, opened by double click or V (capture 04, test_ui)",
+    "Ship designer with blueprint, hull and module choice, power and technology checks, figures; saving classes (test_ships, test_ui, capture 05); retiring classes exercised by the AI in autoplay",
+    "Fleets: build at yards, move along lanes with supply, explore and survey on their own, merge, split, rename, scrap (test_orders, test_ui)",
+    "Colonisation, outposts and resource extraction; four resources with growth, taxes, administration costs, debt and bankruptcy; ledger identity checked every cycle (test_economy, test_orders)",
+    "Research: eighteen technologies in five fields, laboratory grants, the Long Baseline Array project (test_economy, test_victory, test_autoplay, capture 06)",
+    "Three alien civilisations with AI that explores, settles, researches, designs, builds, trades and wars (test_autoplay, test_diplomacy)",
+    "Diplomacy states: unmet, contact, peace, treaties (non-aggression, trade, research, alliance), war, truce; opinion as a sum of named reasons (test_diplomacy, capture 07)",
+    "Trade routes and prices from supply and demand with market shocks (test_economy)",
+    "Deterministic battles with round-by-round reports and fire logs; Quiet Builder Sentinels; sieges (test_combat, capture 08)",
+    "Ten kinds of dynamic event, with decision cards and defaults (test_events, test_ui, capture 10)",
+    "Victories (Long Baseline, Concord, Dominance) with per-campaign switches; defeats (homeworld lost, bankruptcy, rival Array) (test_victory, test_ui)",
+    "Title screen, new-campaign card, pause menu, settings persisted to user://settings.cfg, mission brief of seven steps (test_ui, test_settings, captures 01, 02, 11)",
+    "Versioned binary saves with SHA-256, full field validation, atomic write with read-back and .bak backup; three slots plus autosave; damaged, truncated, foreign, newer and wrong-typed files refused with clear messages (test_save, test_ui)",
+    "Save, reload and continue gives an identical game (test_save: test_a_loaded_game_continues_identically)",
+    "Synthesised music loop and eleven cues: no clipping, no DC offset, no clicks at loop seams or note ends, loudness recorded (test_audio)",
+    "Keyboard shortcuts for sheets and actions; mouse selection, double click, drag and right-click courses (test_ui)",
+    "Headless campaign example and per-size benchmark (examples/headless_campaign.gd)",
+    "Newcomer path: a fresh clone imports cleanly, passes all 83 tests and launches windowed without errors"
+  ],
+  "missing": [
+    "Native exported builds: Godot export templates are not installed on the build machine, so the release is a source archive"
+  ],
+  "untested": [
+    "A human play session from start to finish; game feel and balance beyond the scripted player",
+    "Window mode, resolution and interface scale as seen on screen (saved and applied in tests, captured only at 1600x900)",
+    "The gift order (handing credits to a civilisation); the opinion memory of gifts is tested",
+    "Linux and macOS",
+    "The GitHub Actions workflow (written, never run)"
+  ],
+  "known_limitations": [
+    "Runs from source in Godot 4.5.1; no binaries",
+    "The system view opens as a chart sheet (double click or V) rather than by a continuous zoom from the galaxy chart",
+    "Late in long games stockpiles grow with nothing to spend them on (10,065 credits at cycle 201 on seed 7, huge galaxy, victories off)",
+    "The AI decides cycle by cycle from scored rules and makes no long-term plans",
+    "English only; no gamepad",
+    "The name shares its subtitle with Sid Meier's Civilization: Beyond Earth (2014); flagged in docs/DECISIONS.md D1"
+  ],
+  "dependencies": [
+    "Godot 4.5.1 standard build (not bundled)",
+    "Ronin Sim 0.1.0 (vendored, MIT)",
+    "RoninCapture (vendored, MIT, capture mode only)",
+    "Space Mono and Jost fonts (bundled, SIL OFL 1.1)"
+  ],
+  "install": "Install Godot 4.5.1 (standard build), then: git clone <repository> ronin-beyond-earth && cd ronin-beyond-earth && godot --headless --path . --import",
+  "launch": "godot --path .",
+  "test_command": "bash tests/run.sh   (runs: godot --headless --path . -s res://tests/run_tests.gd, output saved to tests/last-run.txt)",
+  "build": {
+    "ran": true,
+    "ok": true,
+    "command": "git archive --format=zip --prefix=ronin-beyond-earth-0.1.0/ -o \"../../builds/ronin-beyond-earth/ronin-beyond-earth-0.1.0-source.zip\" HEAD   (run in games/ronin-beyond-earth; source archive, no export templates)",
+    "artifact": "builds/ronin-beyond-earth/ronin-beyond-earth-0.1.0-source.zip",
+    "date": "2026-12-25"
+  },
+  "tests": {
+    "ran": true,
+    "passed": 83,
+    "failed": 0,
+    "skipped": 0,
+    "command": "bash tests/run.sh",
+    "log": "tests/last-run.txt",
+    "date": "2026-12-25"
+  },
+  "screenshots": [
+    {
+      "file": "docs/screenshots/01-title.png",
+      "caption": "Title screen over a generated backdrop galaxy (seed 1969, 520 stars) with the four home stars ringed; CONTINUE describes a real autosave",
+      "kind": "godot",
+      "command": "bash \"$GODOT_ISO\" --path . --resolution 1600x900 -- --ronin-shots=\"E:/MCHEIKH - WORKSPACE/ronin-apps/games/ronin-beyond-earth/docs/screenshots\""
+    },
+    {
+      "file": "docs/screenshots/02-new-campaign.png",
+      "caption": "New-campaign card: seed, galaxy size, civilisations, victory switches, mission brief",
+      "kind": "godot",
+      "command": "bash \"$GODOT_ISO\" --path . --resolution 1600x900 -- --ronin-shots=\"E:/MCHEIKH - WORKSPACE/ronin-apps/games/ronin-beyond-earth/docs/screenshots\""
+    },
+    {
+      "file": "docs/screenshots/03-galaxy-fog.png",
+      "caption": "Cycle 1: Sol's territory and fleets, neighbouring stars charted, the rest unknown (fog of war); HUD, sheet index, mission brief",
+      "kind": "godot",
+      "command": "bash \"$GODOT_ISO\" --path . --resolution 1600x900 -- --ronin-shots=\"E:/MCHEIKH - WORKSPACE/ronin-apps/games/ronin-beyond-earth/docs/screenshots\""
+    },
+    {
+      "file": "docs/screenshots/04-system-chart.png",
+      "caption": "Sol's system chart: orbits, seven planets with habitability, the asteroid belt, Earth's colony and the shipyard",
+      "kind": "godot",
+      "command": "bash \"$GODOT_ISO\" --path . --resolution 1600x900 -- --ronin-shots=\"E:/MCHEIKH - WORKSPACE/ronin-apps/games/ronin-beyond-earth/docs/screenshots\""
+    },
+    {
+      "file": "docs/screenshots/05-ship-designer.png",
+      "caption": "Ship designer: blueprint of the PICKET class on a frigate hull, slot choices, figures of the drawing",
+      "kind": "godot",
+      "command": "bash \"$GODOT_ISO\" --path . --resolution 1600x900 -- --ronin-shots=\"E:/MCHEIKH - WORKSPACE/ronin-apps/games/ronin-beyond-earth/docs/screenshots\""
+    },
+    {
+      "file": "docs/screenshots/06-research.png",
+      "caption": "Research programme at cycle 71 as a PERT chart of 18 technologies, laboratory grants, the Long Baseline project",
+      "kind": "godot",
+      "command": "bash \"$GODOT_ISO\" --path . --resolution 1600x900 -- --ronin-shots=\"E:/MCHEIKH - WORKSPACE/ronin-apps/games/ronin-beyond-earth/docs/screenshots\""
+    },
+    {
+      "file": "docs/screenshots/07-diplomacy.png",
+      "caption": "Diplomacy with the Tavhar Hegemony at cycle 71: opinion as a list of reasons, treaties and what they need, war, gifts",
+      "kind": "godot",
+      "command": "bash \"$GODOT_ISO\" --path . --resolution 1600x900 -- --ronin-shots=\"E:/MCHEIKH - WORKSPACE/ronin-apps/games/ronin-beyond-earth/docs/screenshots\""
+    },
+    {
+      "file": "docs/screenshots/08-encounter-report.png",
+      "caption": "Encounter report of the battle at Traulshaen (cycle 58): sides, hull per round chart, rounds and the fire log with every roll",
+      "kind": "godot",
+      "command": "bash \"$GODOT_ISO\" --path . --resolution 1600x900 -- --ronin-shots=\"E:/MCHEIKH - WORKSPACE/ronin-apps/games/ronin-beyond-earth/docs/screenshots\""
+    },
+    {
+      "file": "docs/screenshots/09-late-galaxy.png",
+      "caption": "Cycle 71 framed on every charted star: Directorate and Tavhar territory, surveyed systems, fleets; brief complete",
+      "kind": "godot",
+      "command": "bash \"$GODOT_ISO\" --path . --resolution 1600x900 -- --ronin-shots=\"E:/MCHEIKH - WORKSPACE/ronin-apps/games/ronin-beyond-earth/docs/screenshots\""
+    },
+    {
+      "file": "docs/screenshots/10-event-card.png",
+      "caption": "Decision card raised by the Migrant Flotilla event at cycle 52",
+      "kind": "godot",
+      "command": "bash \"$GODOT_ISO\" --path . --resolution 1600x900 -- --ronin-shots=\"E:/MCHEIKH - WORKSPACE/ronin-apps/games/ronin-beyond-earth/docs/screenshots\""
+    },
+    {
+      "file": "docs/screenshots/11-pause-menu.png",
+      "caption": "Pause menu over the chart at cycle 71",
+      "kind": "godot",
+      "command": "bash \"$GODOT_ISO\" --path . --resolution 1600x900 -- --ronin-shots=\"E:/MCHEIKH - WORKSPACE/ronin-apps/games/ronin-beyond-earth/docs/screenshots\""
+    },
+    {
+      "file": "docs/screenshots/12-huge-galaxy.png",
+      "caption": "A new campaign on a huge galaxy (2400 stars) zoomed out to the whole spiral with distance rings",
+      "kind": "godot",
+      "command": "bash \"$GODOT_ISO\" --path . --resolution 1600x900 -- --ronin-shots=\"E:/MCHEIKH - WORKSPACE/ronin-apps/games/ronin-beyond-earth/docs/screenshots\""
+    }
+  ],
+  "performance": [
+    {
+      "metric": "Frame time, standard galaxy (520 stars), cycle 71, still",
+      "value": "mean 0.71 ms, p95 1.05 ms, worst 1.50 ms",
+      "method": "capture tour, time between _process calls, about 240 frames, windowed 1600x900, vsync off, Windows 11, NVIDIA GeForce RTX 5070 Ti, OpenGL 3.3 compatibility",
+      "date": "2026-12-25"
+    },
+    {
+      "metric": "Frame time, standard galaxy, camera moving every frame",
+      "value": "mean 1.69 ms, p95 2.12 ms, worst 2.71 ms",
+      "method": "capture tour, time between _process calls, about 240 frames, windowed 1600x900, vsync off, Windows 11, NVIDIA GeForce RTX 5070 Ti, OpenGL 3.3 compatibility",
+      "date": "2026-12-25"
+    },
+    {
+      "metric": "Frame time, standard galaxy zoomed on Sol, camera moving",
+      "value": "mean 2.76 ms, p95 3.34 ms, worst 4.18 ms",
+      "method": "capture tour, time between _process calls, about 240 frames, windowed 1600x900, vsync off, Windows 11, NVIDIA GeForce RTX 5070 Ti, OpenGL 3.3 compatibility",
+      "date": "2026-12-25"
+    },
+    {
+      "metric": "Frame time, huge galaxy (2400 stars), whole galaxy, still",
+      "value": "mean 0.70 ms, p95 1.05 ms, worst 1.46 ms",
+      "method": "capture tour, time between _process calls, about 240 frames, windowed 1600x900, vsync off, Windows 11, NVIDIA GeForce RTX 5070 Ti, OpenGL 3.3 compatibility",
+      "date": "2026-12-25"
+    },
+    {
+      "metric": "Frame time, huge galaxy, camera moving every frame",
+      "value": "mean 2.08 ms, p95 2.50 ms, worst 3.16 ms",
+      "method": "capture tour, time between _process calls, about 240 frames, windowed 1600x900, vsync off, Windows 11, NVIDIA GeForce RTX 5070 Ti, OpenGL 3.3 compatibility",
+      "date": "2026-12-25"
+    },
+    {
+      "metric": "Simulation tick, small galaxy (260 stars)",
+      "value": "mean 7.16 ms, p95 13.86 ms, worst 18.13 ms",
+      "method": "examples/headless_campaign.gd --bench: TurnResolver.end_turn per cycle (all AI, movement, battles, economy, events; scripted player's orders excluded), 100 cycles, seed 2026, victories off, headless, shared Windows 11 machine",
+      "date": "2026-12-25"
+    },
+    {
+      "metric": "Simulation tick, standard galaxy (520 stars)",
+      "value": "mean 8.22 ms, p95 13.39 ms, worst 16.13 ms",
+      "method": "examples/headless_campaign.gd --bench: TurnResolver.end_turn per cycle (all AI, movement, battles, economy, events; scripted player's orders excluded), 100 cycles, seed 2026, victories off, headless, shared Windows 11 machine",
+      "date": "2026-12-25"
+    },
+    {
+      "metric": "Simulation tick, large galaxy (1000 stars)",
+      "value": "mean 10.54 ms, p95 16.37 ms, worst 20.60 ms",
+      "method": "examples/headless_campaign.gd --bench: TurnResolver.end_turn per cycle (all AI, movement, battles, economy, events; scripted player's orders excluded), 100 cycles, seed 2026, victories off, headless, shared Windows 11 machine",
+      "date": "2026-12-25"
+    },
+    {
+      "metric": "Simulation tick, huge galaxy (2400 stars)",
+      "value": "mean 21.39 ms, p95 30.67 ms, worst 41.67 ms",
+      "method": "examples/headless_campaign.gd --bench: TurnResolver.end_turn per cycle (all AI, movement, battles, economy, events; scripted player's orders excluded), 100 cycles, seed 2026, victories off, headless, shared Windows 11 machine",
+      "date": "2026-12-25"
+    },
+    {
+      "metric": "Simulation tick over 200 cycles, standard galaxy, seed 2026",
+      "value": "mean 16.16 ms, worst 35.47 ms",
+      "method": "tests/suites/test_autoplay.gd, same timing as above, inside the full test suite (an earlier run gave mean 13.11 ms)",
+      "date": "2026-12-25"
+    },
+    {
+      "metric": "Galaxy generation",
+      "value": "standard 65 ms (520 stars, 693 lanes, 1545 planets); huge 346 ms (2400 stars, 3338 lanes, 7113 planets)",
+      "method": "tests/suites/test_galaxy.gd test_generation_time, headless",
+      "date": "2026-12-25"
+    },
+    {
+      "metric": "Music loop generation at start-up",
+      "value": "538 ms for 32 s of audio",
+      "method": "tests/suites/test_audio.gd, headless",
+      "date": "2026-12-25"
+    },
+    {
+      "metric": "Full test suite",
+      "value": "83 tests, 619 checks in 25.0 s",
+      "method": "bash tests/run.sh",
+      "date": "2026-12-25"
+    }
+  ],
+  "blockers": [
+    "Godot export templates are not installed and may not be installed on this machine, so no native builds can be produced here"
+  ],
+  "next_milestones": [
+    "A late-game use for stockpiles",
+    "Export builds for Windows, Linux and macOS",
+    "Layout checks at other resolutions and with interface scale",
+    "Smarter AI wars and more events"
+  ],
+  "review": {
+    "verdict": "not reviewed",
+    "by": "",
+    "date": "",
+    "open_issues": []
+  },
   "updated": "2026-12-25"
 }
